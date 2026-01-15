@@ -146,7 +146,7 @@ export async function createSessionToken(
   const expirationSeconds = Math.floor((issuedAt + expiresInMs) / 1000);
 
   // In a real app, use a proper JWT library
-  // This is a simplified version - you should use jose or jsonwebtoken
+  // This is a simplified version using a signature for basic security
   const payload = {
     openId,
     name: options.name || "",
@@ -154,7 +154,17 @@ export async function createSessionToken(
     iat: Math.floor(issuedAt / 1000),
   };
 
-  return Buffer.from(JSON.stringify(payload)).toString("base64");
+  const secret = process.env.SESSION_SECRET || "default_secret_key_change_me";
+  const data = Buffer.from(JSON.stringify(payload)).toString("base64");
+
+  // Simple signature using a hash of data + secret
+  const crypto = await import("crypto");
+  const signature = crypto
+    .createHmac("sha256", secret)
+    .update(data)
+    .digest("hex");
+
+  return `${data}.${signature}`;
 }
 
 // Simple session verification
@@ -162,7 +172,22 @@ export async function verifySessionToken(
   token: string
 ): Promise<{ openId: string; name: string } | null> {
   try {
-    const decoded = JSON.parse(Buffer.from(token, "base64").toString());
+    const [data, signature] = token.split(".");
+    if (!data || !signature) return null;
+
+    const secret = process.env.SESSION_SECRET || "default_secret_key_change_me";
+    const crypto = await import("crypto");
+    const expectedSignature = crypto
+      .createHmac("sha256", secret)
+      .update(data)
+      .digest("hex");
+
+    if (signature !== expectedSignature) {
+      console.warn("[Auth] Invalid session signature");
+      return null;
+    }
+
+    const decoded = JSON.parse(Buffer.from(data, "base64").toString());
 
     // Check expiration
     if (decoded.exp && Date.now() / 1000 > decoded.exp) {
