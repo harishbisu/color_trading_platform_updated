@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1768271681153,
+      "tag": "0000_lame_charles_xavier",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1768271952101,
+      "tag": "0001_spooky_agent_zero",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1768439291518,
+      "tag": "0002_graceful_sue_storm",
+      "breakpoints": true
+    }
+  ]
+}
