@@ -13,28 +13,18 @@ export default function GamePage() {
   const { user, isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
   const { gameState, isConnected, bettingEnded, gameFinalized } = useSocket();
-  const [selectedColor, setSelectedColor] = useState<"red" | "green" | "violet" | null>(null);
+  const [selectedColor, setSelectedColor] = useState<
+    "red" | "green" | "violet" | null
+  >(null);
   const [betAmount, setBetAmount] = useState("");
   const [timeLeft, setTimeLeft] = useState(0);
   const [isPlacingBet, setIsPlacingBet] = useState(false);
 
-  const walletQuery = trpc.wallet.getWallet.useQuery(undefined, { enabled: isAuthenticated });
+  const walletQuery = trpc.wallet.getWallet.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
   const placeBetMutation = trpc.game.placeBet.useMutation();
   const gameHistoryQuery = trpc.game.getGameHistory.useQuery({ limit: 10 });
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <Card className="bg-slate-800 border-purple-500/30 p-8 text-center max-w-md">
-          <h2 className="text-2xl font-bold text-white mb-4">Sign In Required</h2>
-          <p className="text-gray-400 mb-6">Please sign in to play the color trading game.</p>
-          <Button onClick={() => setLocation("/")} className="bg-purple-600 hover:bg-purple-700">
-            Back to Home
-          </Button>
-        </Card>
-      </div>
-    );
-  }
 
   useEffect(() => {
     if (!gameState) return;
@@ -52,6 +42,26 @@ export default function GamePage() {
 
     return () => clearInterval(interval);
   }, [gameState]);
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
+        <Card className="bg-slate-800 border-purple-500/30 p-8 text-center max-w-md">
+          <h2 className="text-2xl font-bold text-white mb-4">
+            Sign In Required
+          </h2>
+          <p className="text-gray-400 mb-6">
+            Please sign in to play the color trading game.
+          </p>
+          <Button
+            onClick={() => setLocation("/")}
+            className="bg-purple-600 hover:bg-purple-700"
+          >
+            Back to Home
+          </Button>
+        </Card>
+      </div>
+    );
+  }
 
   const handlePlaceBet = async () => {
     if (!selectedColor || !betAmount) {
@@ -83,9 +93,27 @@ export default function GamePage() {
   };
 
   const colors = [
-    { name: "red", label: "Red", bg: "bg-red-500/20", border: "border-red-500", hover: "hover:bg-red-500/30" },
-    { name: "green", label: "Green", bg: "bg-green-500/20", border: "border-green-500", hover: "hover:bg-green-500/30" },
-    { name: "violet", label: "Violet", bg: "bg-violet-500/20", border: "border-violet-500", hover: "hover:bg-violet-500/30" },
+    {
+      name: "red",
+      label: "Red",
+      bg: "bg-red-500/20",
+      border: "border-red-500",
+      hover: "hover:bg-red-500/30",
+    },
+    {
+      name: "green",
+      label: "Green",
+      bg: "bg-green-500/20",
+      border: "border-green-500",
+      hover: "hover:bg-green-500/30",
+    },
+    {
+      name: "violet",
+      label: "Violet",
+      bg: "bg-violet-500/20",
+      border: "border-violet-500",
+      hover: "hover:bg-violet-500/30",
+    },
   ];
 
   return (
@@ -94,12 +122,18 @@ export default function GamePage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl sm:text-4xl font-bold text-white">Color Trading</h1>
-            <p className="text-gray-400 mt-2">Round #{gameState?.gameId || "Loading..."}</p>
+            <h1 className="text-3xl sm:text-4xl font-bold text-white">
+              Color Trading
+            </h1>
+            <p className="text-gray-400 mt-2">
+              Round #{gameState?.gameId || "Loading..."}
+            </p>
           </div>
           <div className="text-right">
             <p className="text-sm text-gray-400">Balance</p>
-            <p className="text-2xl font-bold text-purple-400">${walletQuery.data?.balance || "0.00"}</p>
+            <p className="text-2xl font-bold text-purple-400">
+              ${walletQuery.data?.balance || "0.00"}
+            </p>
           </div>
         </div>
 
@@ -110,8 +144,14 @@ export default function GamePage() {
             <Card className="bg-gradient-to-br from-slate-800 to-slate-900 border-purple-500/30 p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-bold text-white">Game Status</h2>
-                <div className={`px-3 py-1 rounded-full text-sm font-semibold ${gameState?.status === "betting" ? "bg-green-500/20 text-green-400" : "bg-yellow-500/20 text-yellow-400"}`}>
-                  {gameState?.status === "betting" ? "🟢 Betting Active" : gameState?.status === "finalized" ? "✓ Finalized" : "⏳ Waiting"}
+                <div
+                  className={`px-3 py-1 rounded-full text-sm font-semibold ${gameState?.status === "betting" ? "bg-green-500/20 text-green-400" : "bg-yellow-500/20 text-yellow-400"}`}
+                >
+                  {gameState?.status === "betting"
+                    ? "🟢 Betting Active"
+                    : gameState?.status === "finalized"
+                      ? "✓ Finalized"
+                      : "⏳ Waiting"}
                 </div>
               </div>
 
@@ -124,24 +164,32 @@ export default function GamePage() {
 
               {gameFinalized && gameState?.winningColor && (
                 <div className="mt-4 p-4 bg-green-500/10 border border-green-500/30 rounded-lg">
-                  <p className="text-green-400 font-semibold">Winning Color: {gameState.winningColor.toUpperCase()}</p>
-                  <p className="text-green-300 text-sm mt-1">Payout Multiplier: {gameState.payoutMultiplier}x</p>
+                  <p className="text-green-400 font-semibold">
+                    Winning Color: {gameState.winningColor.toUpperCase()}
+                  </p>
+                  <p className="text-green-300 text-sm mt-1">
+                    Payout Multiplier: {gameState.payoutMultiplier}x
+                  </p>
                 </div>
               )}
             </Card>
 
             {/* Color Selection */}
             <Card className="bg-gradient-to-br from-slate-800 to-slate-900 border-purple-500/30 p-6">
-              <h3 className="text-lg font-bold text-white mb-4">Select Color</h3>
+              <h3 className="text-lg font-bold text-white mb-4">
+                Select Color
+              </h3>
               <div className="grid grid-cols-3 gap-4">
-                {colors.map((color) => (
+                {colors.map(color => (
                   <button
                     key={color.name}
                     onClick={() => setSelectedColor(color.name as any)}
                     disabled={gameState?.status !== "betting"}
                     className={`p-6 rounded-lg border-2 transition-all ${selectedColor === color.name ? `${color.border} ${color.bg} border-2` : `border-slate-600 ${color.bg}`} ${gameState?.status === "betting" ? color.hover : "opacity-50 cursor-not-allowed"}`}
                   >
-                    <div className={`w-full h-16 rounded-lg mb-2 ${color.bg}`}></div>
+                    <div
+                      className={`w-full h-16 rounded-lg mb-2 ${color.bg}`}
+                    ></div>
                     <p className="font-semibold text-white">{color.label}</p>
                   </button>
                 ))}
@@ -153,26 +201,35 @@ export default function GamePage() {
               <h3 className="text-lg font-bold text-white mb-4">Place Bet</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">Bet Amount</label>
+                  <label className="block text-sm font-medium text-gray-400 mb-2">
+                    Bet Amount
+                  </label>
                   <div className="flex gap-2">
                     <Input
                       type="number"
                       placeholder="Enter amount"
                       value={betAmount}
-                      onChange={(e) => setBetAmount(e.target.value)}
+                      onChange={e => setBetAmount(e.target.value)}
                       disabled={gameState?.status !== "betting"}
                       className="bg-slate-700 border-slate-600 text-white placeholder-gray-500"
                     />
                     <Button
                       onClick={handlePlaceBet}
-                      disabled={isPlacingBet || gameState?.status !== "betting" || !selectedColor || !betAmount}
+                      disabled={
+                        isPlacingBet ||
+                        gameState?.status !== "betting" ||
+                        !selectedColor ||
+                        !betAmount
+                      }
                       className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:opacity-50"
                     >
                       {isPlacingBet ? "Placing..." : "Bet"}
                     </Button>
                   </div>
                 </div>
-                <p className="text-xs text-gray-500">Min: $1 | Max: $10,000 | House Edge: 5%</p>
+                <p className="text-xs text-gray-500">
+                  Min: $1 | Max: $10,000 | House Edge: 5%
+                </p>
               </div>
             </Card>
           </div>
@@ -182,8 +239,12 @@ export default function GamePage() {
             {/* Connection Status */}
             <Card className="bg-gradient-to-br from-slate-800 to-slate-900 border-purple-500/30 p-4">
               <div className="flex items-center gap-2 mb-2">
-                <div className={`w-2 h-2 rounded-full ${isConnected ? "bg-green-500" : "bg-red-500"}`}></div>
-                <p className="text-sm text-gray-400">{isConnected ? "Connected" : "Disconnected"}</p>
+                <div
+                  className={`w-2 h-2 rounded-full ${isConnected ? "bg-green-500" : "bg-red-500"}`}
+                ></div>
+                <p className="text-sm text-gray-400">
+                  {isConnected ? "Connected" : "Disconnected"}
+                </p>
               </div>
               <p className="text-xs text-gray-500">Real-time synchronization</p>
             </Card>
@@ -196,12 +257,19 @@ export default function GamePage() {
               </h4>
               <div className="space-y-2">
                 {gameHistoryQuery.data?.slice(0, 5).map((game, idx) => (
-                  <div key={idx} className="flex items-center justify-between p-2 bg-slate-700/50 rounded text-sm">
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between p-2 bg-slate-700/50 rounded text-sm"
+                  >
                     <span className="text-gray-400">#{game.id}</span>
-                    <span className={`font-semibold ${game.winningColor === "red" ? "text-red-400" : game.winningColor === "green" ? "text-green-400" : "text-violet-400"}`}>
+                    <span
+                      className={`font-semibold ${game.winningColor === "red" ? "text-red-400" : game.winningColor === "green" ? "text-green-400" : "text-violet-400"}`}
+                    >
                       {game.winningColor?.toUpperCase()}
                     </span>
-                    <span className="text-purple-400">{game.payoutMultiplier}x</span>
+                    <span className="text-purple-400">
+                      {game.payoutMultiplier}x
+                    </span>
                   </div>
                 ))}
               </div>

@@ -13,8 +13,7 @@ type UseAuthOptions = {
 };
 
 export function useAuth(options?: UseAuthOptions) {
-  const redirectOnUnauthenticated =
-    options?.redirectOnUnauthenticated ?? false;
+  const redirectOnUnauthenticated = options?.redirectOnUnauthenticated ?? false;
 
   const redirectPath = options?.redirectPath ?? "/auth";
 
@@ -24,6 +23,16 @@ export function useAuth(options?: UseAuthOptions) {
   const [logoutLoading, setLogoutLoading] = useState(false);
 
   const fetchMe = useCallback(async () => {
+    // Quick check for session cookie existence before fetching
+    const hasSessionCookie = document.cookie
+      .split(";")
+      .some(c => c.trim().startsWith("manus-session="));
+    if (!hasSessionCookie && !localStorage.getItem("manus-runtime-user-info")) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
@@ -32,18 +41,21 @@ export function useAuth(options?: UseAuthOptions) {
         credentials: "include",
       });
 
-      if (res.status === 401) {
+      if (!res.ok) {
         setUser(null);
         return;
       }
 
       const json = await res.json();
-      if (json.error) {
+      // tRPC response structure check
+      const userData = json?.result?.data?.json || json?.result?.data;
+
+      if (!userData || json.error) {
         setUser(null);
         return;
       }
 
-      setUser(json.result.data);
+      setUser(userData);
     } catch (err) {
       setError(err as Error);
       setUser(null);
@@ -76,10 +88,7 @@ export function useAuth(options?: UseAuthOptions) {
   }, [fetchMe]);
 
   useEffect(() => {
-    localStorage.setItem(
-      "manus-runtime-user-info",
-      JSON.stringify(user)
-    );
+    localStorage.setItem("manus-runtime-user-info", JSON.stringify(user));
   }, [user]);
 
   useEffect(() => {
@@ -90,13 +99,7 @@ export function useAuth(options?: UseAuthOptions) {
     if (window.location.pathname === redirectPath) return;
 
     window.location.replace(redirectPath);
-  }, [
-    redirectOnUnauthenticated,
-    redirectPath,
-    loading,
-    logoutLoading,
-    user,
-  ]);
+  }, [redirectOnUnauthenticated, redirectPath, loading, logoutLoading, user]);
 
   const state = useMemo(() => {
     return {
